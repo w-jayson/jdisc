@@ -14,7 +14,7 @@ import { useGlobalShortcutSync } from "./hooks/useGlobalShortcutSync";
 import { usePresenceHub } from "./hooks/usePresenceHub";
 import { useVoiceCall } from "./hooks/useVoiceCall";
 import { getAppSettings } from "./services/desktop/settingsService";
-import { useAuthStore } from "./stores/authStore";
+import { isSessionExpired, useAuthStore } from "./stores/authStore";
 import { useDesktopSettingsStore } from "./stores/desktopSettingsStore";
 import { setSoundEffectsOutputDevice } from "./utils/soundEffects";
 
@@ -23,6 +23,7 @@ export const App: React.FC = () => {
   const setSettings = useDesktopSettingsStore((s) => s.setSettings);
   const session = useAuthStore((s) => s.session);
   const setSession = useAuthStore((s) => s.setSession);
+  const expireSession = useAuthStore((s) => s.expireSession);
 
   const [isScreenPickerOpen, setIsScreenPickerOpen] = useState(false);
   const [isShortcutSettingsOpen, setIsShortcutSettingsOpen] = useState(false);
@@ -33,12 +34,16 @@ export const App: React.FC = () => {
       setSettings(loaded);
       setSoundEffectsOutputDevice(loaded.audioDevices?.outputDeviceId ?? null);
       if (loaded.authSession) {
-        await setSession(loaded.authSession);
+        if (isSessionExpired(loaded.authSession)) {
+          await expireSession("Sua sessão expirou. Faça login novamente.");
+        } else {
+          await setSession(loaded.authSession);
+        }
       }
     });
-  }, [setSettings, setSession]);
+  }, [setSettings, setSession, expireSession]);
 
-  usePresenceHub();
+  const { loadingRooms, roomsError, refreshRooms } = usePresenceHub();
   useGlobalShortcutSync();
   const updater = useAppUpdater();
 
@@ -110,6 +115,9 @@ export const App: React.FC = () => {
       <AppUpdateBanner updater={updater} />
       <div style={{ display: "flex", flex: 1, minHeight: 0, width: "100%", overflow: "hidden" }}>
       <RoomSidebar
+        loadingRooms={loadingRooms}
+        roomsError={roomsError}
+        onRefreshRooms={() => void refreshRooms()}
         onJoinRoom={(roomId) => void joinRoom(roomId)}
         onUpdateParticipantVolume={(userId, vol) =>
           void updateParticipantVolume(userId, vol)

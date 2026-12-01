@@ -1,3 +1,4 @@
+import { useAuthStore } from "../../stores/authStore";
 import { useDesktopSettingsStore } from "../../stores/desktopSettingsStore";
 
 export class ApiError extends Error {
@@ -54,6 +55,17 @@ export async function apiRequest<T>(
     } catch {
       // Ignore JSON parse failure
     }
+    if (
+      response.status === 401 &&
+      token &&
+      !path.startsWith("/api/auth/login") &&
+      !path.startsWith("/api/auth/register")
+    ) {
+      void useAuthStore
+        .getState()
+        .expireSession("Sua sessão expirou. Faça login novamente.");
+    }
+
     throw new ApiError(response.status, errorMessage, errorCode);
   }
 

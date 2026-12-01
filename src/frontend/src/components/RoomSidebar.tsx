@@ -4,6 +4,9 @@ import { useDesktopSettingsStore } from "../stores/desktopSettingsStore";
 import { useRoomStore } from "../stores/roomStore";
 
 interface RoomSidebarProps {
+  loadingRooms: boolean;
+  roomsError: string | null;
+  onRefreshRooms: () => void;
   onJoinRoom: (roomId: string) => void;
   onUpdateParticipantVolume: (userId: string, volume: number) => void;
   onOpenShortcutSettings: () => void;
@@ -11,6 +14,9 @@ interface RoomSidebarProps {
 }
 
 export const RoomSidebar: React.FC<RoomSidebarProps> = ({
+  loadingRooms,
+  roomsError,
+  onRefreshRooms,
   onJoinRoom,
   onUpdateParticipantVolume,
   onOpenShortcutSettings,
@@ -99,6 +105,87 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({
           padding: "12px 8px",
         }}
       >
+        {loadingRooms && rooms.length === 0 && (
+          <div
+            style={{
+              padding: "12px",
+              fontSize: "13px",
+              color: "#949ba4",
+              textAlign: "center",
+            }}
+          >
+            Carregando canais...
+          </div>
+        )}
+
+        {roomsError && rooms.length === 0 && (
+          <div
+            role="alert"
+            style={{
+              padding: "10px",
+              margin: "4px",
+              borderRadius: "6px",
+              background: "rgba(218, 55, 60, 0.15)",
+              border: "1px solid #da373c",
+              color: "#f23f43",
+              fontSize: "12px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <span>Não foi possível carregar os canais: {roomsError}</span>
+            <button
+              type="button"
+              onClick={onRefreshRooms}
+              style={{
+                padding: "6px 10px",
+                borderRadius: "4px",
+                border: "none",
+                background: "#4e5058",
+                color: "#ffffff",
+                fontWeight: 600,
+                fontSize: "12px",
+                cursor: "pointer",
+              }}
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!loadingRooms && !roomsError && rooms.length === 0 && (
+          <div
+            style={{
+              padding: "12px",
+              fontSize: "12px",
+              color: "#949ba4",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "8px",
+              textAlign: "center",
+            }}
+          >
+            <span>Nenhum canal de voz disponível.</span>
+            <button
+              type="button"
+              onClick={onRefreshRooms}
+              style={{
+                padding: "5px 10px",
+                borderRadius: "4px",
+                border: "none",
+                background: "#383a40",
+                color: "#dbdee1",
+                fontSize: "11px",
+                cursor: "pointer",
+              }}
+            >
+              Atualizar
+            </button>
+          </div>
+        )}
+
         {rooms.map((room) => {
           const isCurrentRoom = room.id === activeRoomId;
           const activeCount = room.participants.length;

@@ -5,6 +5,8 @@ import { ServerConnectionForm } from "./ServerConnectionForm";
 
 export const AuthScreen: React.FC = () => {
   const setSession = useAuthStore((s) => s.setSession);
+  const sessionNotice = useAuthStore((s) => s.sessionNotice);
+  const clearSessionNotice = useAuthStore((s) => s.clearSessionNotice);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,6 +18,7 @@ export const AuthScreen: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    clearSessionNotice();
     setLoading(true);
 
     try {
@@ -83,6 +86,22 @@ export const AuthScreen: React.FC = () => {
         </div>
 
         <ServerConnectionForm />
+
+        {sessionNotice && (
+          <div
+            role="status"
+            style={{
+              padding: "10px",
+              borderRadius: "4px",
+              background: "rgba(240, 178, 50, 0.15)",
+              border: "1px solid #f0b232",
+              color: "#f0b232",
+              fontSize: "13px",
+            }}
+          >
+            {sessionNotice}
+          </div>
+        )}
 
         <div style={{ display: "flex", gap: "8px" }}>
           <button
