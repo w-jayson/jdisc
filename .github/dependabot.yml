@@ -14,6 +14,9 @@ updates:
     directory: "/src/frontend/src-tauri"
     schedule:
       interval: "weekly"
+    ignore:
+      # windows-core precisa acompanhar exatamente a versão usada pela crate `windows` (usado por #[implement])
+      - dependency-name: "windows-core"
 
   - package-ecosystem: "docker"
     directory: "/src/backend"
